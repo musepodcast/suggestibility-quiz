@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="A self-reflection quiz that estimates Physical, Emotional, or Hybrid hypnosis suggestibility style."
+  />
+
+  <title>Hypnosis Suggestibility Style Quiz</title>
+  <meta property="og:title" content="Hypnosis Suggestibility Style Quiz" />
+  <meta
+    property="og:description"
+    content="Estimate whether you lean Physical, Emotional, or Hybrid in hypnosis suggestibility style."
+  />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --bg: #f5f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #243b80;
+      --primary-dark: #172554;
+      --accent: #eef2ff;
+      --warning-bg: #fff7ed;
+      --warning-border: #f97316;
+      --warning-text: #7c2d12;
+      --good-bg: #ecfdf5;
+      --good-border: #10b981;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #eef2ff 0, var(--bg) 42%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 34px 18px 64px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(31, 41, 55, 0.08);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.65rem);
+      letter-spacing: 0;
+      color: #111827;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 760px;
+      font-size: 1.02rem;
+    }
+
+    .scale-help {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .scale-help div {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .notice {
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+
+    .notice.warning {
+      background: var(--warning-bg);
+      border-left: 5px solid var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .notice.good {
+      background: var(--good-bg);
+      border-left: 5px solid var(--good-border);
+      color: #064e3b;
+    }
+
+    .progress-wrap {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 12px;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .question {
+      border-top: 1px solid var(--line);
+      padding: 22px 0;
+    }
+
+    .question:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .question-text {
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .question-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: -6px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    body.show-meta .question-meta {
+      display: block;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .scale label {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s ease;
+      user-select: none;
+      font-weight: 700;
+    }
+
+    .scale label span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .scale input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scale label:has(input:checked) {
+      background: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(36, 59, 128, 0.12);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid var(--line);
+    }
+
+    button.secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .error {
+      display: none;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+
+    .result {
+      display: none;
+      border-left: 6px solid var(--primary);
+    }
+
+    .result-type {
+      color: var(--primary);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .score-card {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .score-card strong {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bar-bg {
+      height: 18px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 18px;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.45s ease;
+    }
+
+    .breakdown {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .breakdown details {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fcfcfd;
+      margin-top: 10px;
+    }
+
+    .breakdown summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 720px) {
+      .card {
+        padding: 20px;
+      }
+
+      .scale-help {
+        grid-template-columns: 1fr;
+      }
+
+      .scale {
+        gap: 7px;
+      }
+
+      .scale label {
+        padding: 11px 3px;
+      }
+
+      .scale label span {
+        display: none;
+      }
+
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Hypnosis Suggestibility Style Quiz</h1>
+
+      <p class="subtitle">
+        Rate each statement from 1-5 based on how true it feels most of the time.
+        Your result estimates whether you lean more <strong>Physical</strong>,
+        <strong>Emotional</strong>, or <strong>Hybrid</strong> in suggestibility style.
+      </p>
+
+      <div class="scale-help">
+        <div><strong>1</strong><br>Strongly Disagree</div>
+        <div><strong>2</strong><br>Disagree</div>
+        <div><strong>3</strong><br>Neutral / Depends</div>
+        <div><strong>4</strong><br>Agree</div>
+        <div><strong>5</strong><br>Strongly Agree</div>
+      </div>
+
+      <div class="notice warning">
+        This is a self-reflection tool.
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progressText">0 of 40 answered</span>
+        </div>
+
+        <div class="progress-bg">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <form id="quizForm" class="card" novalidate>
+      <div id="questions"></div>
+
+      <div class="buttons">
+        <button type="submit">Calculate My Result</button>
+        <button class="secondary" type="button" id="resetBtn">Reset</button>
+        <button class="secondary" type="button" id="toggleMetaBtn">Show scoring labels</button>
+      </div>
+
+      <div id="errorBox" class="error"></div>
+    </form>
+
+    <section id="result" class="card result">
+      <h2>Your Result: <span id="resultType" class="result-type"></span></h2>
+
+      <p id="resultDescription"></p>
+
+      <div class="score-grid">
+        <div class="score-card">
+          <strong>
+            <span>Physical</span>
+            <span id="physicalScore">0%</span>
+          </strong>
+
+          <div class="bar-bg">
+            <div id="physicalBar" class="bar"></div>
+          </div>
+        </div>
+
+        <div class="score-card">
+          <strong>
+            <span>Emotional</span>
+            <span id="emotionalScore">0%</span>
+          </strong>
+
+          <div class="bar-bg">
+            <div id="emotionalBar" class="bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultNotes" class="notice good"></div>
+
+      <div class="breakdown">
+        <p class="small">
+          The scoring is transparent. Each question has a category and weight inside the page code.
+          You can edit questions, categories, result text, and the Hybrid threshold without using a backend.
+        </p>
+
+        <details>
+          <summary>View answer breakdown</summary>
+          <div id="answerBreakdown" class="small"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /*
+      HOW TO EDIT THIS QUIZ
+
+      Everything important is inside this script.
+
+      1. To change the Hybrid sensitivity:
+         Edit hybridThresholdPoints below.
+
+      2. To add, remove, or change questions:
+         Edit the QUESTIONS list.
+
+      3. Question type options:
+         "physical"
+         "emotional"
+         "both"
+
+      4. Weight:
+         1 is normal.
+         1.25 makes the question count a little more.
+         1.5 makes the question count strongly.
+
+      Scoring idea:
+      Physical = direct, literal, body-based, concrete, physical relaxation, practical.
+      Emotional = indirect, inferred, symbolic, emotional, tone-based, imaginative, analytical.
+      Both = applies strongly to both styles.
+    */
+
+    const SETTINGS = {
+      hybridThresholdPoints: 10,
+      showScoringLabelsByDefault: false
+    };
+
+    const QUESTIONS = [
+      {
+        text: "When someone gives instructions, I usually prefer them to be direct and specific.",
+        type: "physical",
+        weight: 1.35,
+        reason: "Direct and literal instruction preference."
+      },
+      {
+        text: "I often read between the lines of what people say.",
+        type: "emotional",
+        weight: 1.35,
+        reason: "Inference-based interpretation."
+      },
+      {
+        text: "I tend to respond more to a person's tone and emotional energy than their exact words.",
+        type: "emotional",
+        weight: 1.35,
+        reason: "Emotional tone over literal words."
+      },
+      {
+        text: "I usually prefer clear, concrete explanations over symbolic or abstract ones.",
+        type: "physical",
+        weight: 1.25,
+        reason: "Concrete and literal explanation preference."
+      },
+      {
+        text: "Metaphors, stories, or symbolic imagery tend to affect me deeply.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Symbolic and imagery-based response."
+      },
+      {
+        text: "I often find hidden meanings in conversations or situations.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Meaning and inference orientation."
+      },
+      {
+        text: "When learning something new, I prefer practical demonstration over theory.",
+        type: "physical",
+        weight: 1.15,
+        reason: "Practical and action-based learning."
+      },
+      {
+        text: "I naturally notice subtle emotional shifts in people.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Sensitivity to emotional cues."
+      },
+      {
+        text: "I am highly aware of what is happening around me physically.",
+        type: "physical",
+        weight: 1.15,
+        reason: "External and physical awareness."
+      },
+      {
+        text: "I spend a lot of time in my own thoughts.",
+        type: "emotional",
+        weight: 1,
+        reason: "Internal processing."
+      },
+      {
+        text: "I can become so internally focused that I tune out parts of conversations.",
+        type: "emotional",
+        weight: 1,
+        reason: "Internal absorption."
+      },
+      {
+        text: "I tend to notice body sensations quickly and clearly.",
+        type: "physical",
+        weight: 1.25,
+        reason: "Body-response awareness."
+      },
+      {
+        text: "I often replay conversations or situations in my mind afterward.",
+        type: "emotional",
+        weight: 1,
+        reason: "Reflective and analytical processing."
+      },
+      {
+        text: "My attention naturally drifts inward when I relax.",
+        type: "emotional",
+        weight: 1,
+        reason: "Inward relaxation style."
+      },
+      {
+        text: "I usually notice changes in posture, facial expression, or body language quickly.",
+        type: "physical",
+        weight: 1,
+        reason: "Physical and nonverbal observation."
+      },
+      {
+        text: "I frequently reflect on the deeper meaning of experiences.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Meaning-based reflection."
+      },
+      {
+        text: "Breathing exercises or physical relaxation affect me strongly.",
+        type: "physical",
+        weight: 1.35,
+        reason: "Physical relaxation responsiveness."
+      },
+      {
+        text: "I usually need to mentally understand something before I can fully relax into it.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Analytical gateway to relaxation."
+      },
+      {
+        text: "Music, rhythm, or repetitive sounds strongly affect my mental state.",
+        type: "both",
+        weight: 1,
+        reason: "Can be physical rhythm and emotional absorption."
+      },
+      {
+        text: "If I overthink whether something is working, it becomes harder to relax.",
+        type: "emotional",
+        weight: 1,
+        reason: "Monitoring and analysis can interfere with relaxing."
+      },
+      {
+        text: "I tend to process emotions physically in my body.",
+        type: "physical",
+        weight: 1.25,
+        reason: "Body-based emotion processing."
+      },
+      {
+        text: "Once something makes logical sense to me, I can commit deeply to the experience.",
+        type: "emotional",
+        weight: 1,
+        reason: "Cognitive meaning allows deeper response."
+      },
+      {
+        text: "My body often reacts automatically before I consciously think things through.",
+        type: "physical",
+        weight: 1.35,
+        reason: "Automatic physical response."
+      },
+      {
+        text: "I tend to analyze experiences while they are happening.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Active internal analysis."
+      },
+      {
+        text: "I can become deeply immersed in movies, music, books, or stories.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Story and imagination immersion."
+      },
+      {
+        text: "I sometimes lose track of time when focused on something engaging.",
+        type: "both",
+        weight: 0.9,
+        reason: "General absorption, useful for both styles."
+      },
+      {
+        text: "When remembering experiences, I can often re-feel emotions strongly.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Emotional memory re-experiencing."
+      },
+      {
+        text: "Vivid descriptions can create strong sensations or reactions in me.",
+        type: "both",
+        weight: 1.15,
+        reason: "Imagery plus physical sensation."
+      },
+      {
+        text: "I can easily imagine scenes, atmospheres, or environments in my mind.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Imaginative response."
+      },
+      {
+        text: "Sometimes thoughts, images, or emotions arise automatically before I consciously choose them.",
+        type: "emotional",
+        weight: 1,
+        reason: "Automatic internal imagery or emotion."
+      },
+      {
+        text: "I can become emotionally affected by imagined situations even when I know they are fictional.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Emotional response to imagination."
+      },
+      {
+        text: "When deeply relaxed, my imagination tends to become more vivid or active.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Relaxation increases imagery."
+      },
+      {
+        text: "I tend to monitor whether I am \"doing things correctly\" during guided experiences.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Internal monitoring and evaluation."
+      },
+      {
+        text: "I sometimes resist relaxing because I feel a need to stay mentally alert.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Analytical alertness or resistance."
+      },
+      {
+        text: "Trust and comfort strongly affect how deeply I can relax around someone.",
+        type: "emotional",
+        weight: 1.35,
+        reason: "Emotional safety and rapport sensitivity."
+      },
+      {
+        text: "I usually recognize my emotional reactions immediately.",
+        type: "physical",
+        weight: 0.9,
+        reason: "Immediate felt recognition rather than delayed analysis."
+      },
+      {
+        text: "I often realize how I felt about something hours or days later.",
+        type: "emotional",
+        weight: 1,
+        reason: "Delayed emotional processing."
+      },
+      {
+        text: "I become uncomfortable when I feel pressured to respond a certain way.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Responds better to indirect or permissive style."
+      },
+      {
+        text: "I tend to internally evaluate or analyze experiences while participating in them.",
+        type: "emotional",
+        weight: 1.15,
+        reason: "Ongoing internal evaluation."
+      },
+      {
+        text: "I respond better to invitations and suggestions than commands or demands.",
+        type: "emotional",
+        weight: 1.25,
+        reason: "Indirect and permissive suggestion preference."
+      }
+    ];
+
+    const RESULT_COPY = {
+      physical: {
+        title: "Physical Suggestibility",
+        description:
+          "Your answers suggest you may respond best to direct, literal, concrete, and body-based guidance. You may prefer clear instructions, practical steps, physical relaxation, breathing, rhythm, and cues that are easy to verify through sensation or action."
+      },
+      emotional: {
+        title: "Emotional Suggestibility",
+        description:
+          "Your answers suggest you may respond best to indirect, inferred, symbolic, and emotionally safe guidance. Tone, trust, story, imagery, metaphor, meaning, and invitation-based language may matter more than direct commands."
+      },
+      hybrid: {
+        title: "Hybrid Suggestibility",
+        description:
+          "Your answers suggest a meaningful blend of Physical and Emotional suggestibility. You may respond well to clear physical guidance when it is paired with trust, emotional safety, imagery, and permissive suggestions."
+      }
+    };
+
+    const SCALE_LABELS = {
+      1: "Strongly Disagree",
+      2: "Disagree",
+      3: "Neutral",
+      4: "Agree",
+      5: "Strongly Agree"
+    };
+
+    const questionsEl = document.getElementById("questions");
+    const formEl = document.getElementById("quizForm");
+    const errorBox = document.getElementById("errorBox");
+    const resultEl = document.getElementById("result");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const toggleMetaBtn = document.getElementById("toggleMetaBtn");
+
+    if (SETTINGS.showScoringLabelsByDefault) {
+      document.body.classList.add("show-meta");
+      toggleMetaBtn.textContent = "Hide scoring labels";
+    }
+
+    function renderQuestions() {
+      QUESTIONS.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        div.innerHTML = `
+          <div class="question-text">${index + 1}. ${escapeHtml(q.text)}</div>
+
+          <div class="question-meta">
+            Scoring: ${q.type.toUpperCase()} | Weight: ${q.weight} | ${escapeHtml(q.reason)}
+          </div>
+
+          <div class="scale">
+            ${[1, 2, 3, 4, 5].map(num => `
+              <label>
+                <input type="radio" name="q${index}" value="${num}">
+                ${num}
+                <span>${SCALE_LABELS[num]}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+
+        questionsEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getAnsweredCount() {
+      let count = 0;
+
+      QUESTIONS.forEach((_, index) => {
+        if (document.querySelector(`input[name="q${index}"]:checked`)) {
+          count++;
+        }
+      });
+
+      return count;
+    }
+
+    function updateProgress() {
+      const answered = getAnsweredCount();
+      const percent = Math.round((answered / QUESTIONS.length) * 100);
+
+      progressWrap.style.display = "block";
+      progressText.textContent = `${answered} of ${QUESTIONS.length} answered`;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function validateAnswers() {
+      const unanswered = [];
+
+      QUESTIONS.forEach((_, index) => {
+        if (!document.querySelector(`input[name="q${index}"]:checked`)) {
+          unanswered.push(index + 1);
+        }
+      });
+
+      return unanswered;
+    }
+
+    function scoreQuiz() {
+      let physicalRaw = 0;
+      let emotionalRaw = 0;
+      let physicalMax = 0;
+      let emotionalMax = 0;
+
+      const rows = [];
+
+      QUESTIONS.forEach((q, index) => {
+        const selected = Number(
+          document.querySelector(`input[name="q${index}"]:checked`).value
+        );
+
+        const contribution = selected * q.weight;
+        const maxContribution = 5 * q.weight;
+
+        let physicalAdd = 0;
+        let emotionalAdd = 0;
+
+        if (q.type === "physical") {
+          physicalAdd = contribution;
+          physicalMax += maxContribution;
+        } else if (q.type === "emotional") {
+          emotionalAdd = contribution;
+          emotionalMax += maxContribution;
+        } else if (q.type === "both") {
+          physicalAdd = contribution;
+          emotionalAdd = contribution;
+          physicalMax += maxContribution;
+          emotionalMax += maxContribution;
+        }
+
+        physicalRaw += physicalAdd;
+        emotionalRaw += emotionalAdd;
+
+        rows.push({
+          number: index + 1,
+          answer: selected,
+          type: q.type,
+          weight: q.weight,
+          reason: q.reason,
+          physicalAdd,
+          emotionalAdd
+        });
+      });
+
+      const physicalPercent = Math.round((physicalRaw / physicalMax) * 100);
+      const emotionalPercent = Math.round((emotionalRaw / emotionalMax) * 100);
+      const difference = Math.abs(physicalPercent - emotionalPercent);
+
+      let resultKey;
+
+      if (difference <= SETTINGS.hybridThresholdPoints) {
+        resultKey = "hybrid";
+      } else if (physicalPercent > emotionalPercent) {
+        resultKey = "physical";
+      } else {
+        resultKey = "emotional";
+      }
+
+      return {
+        physicalPercent,
+        emotionalPercent,
+        difference,
+        resultKey,
+        rows
+      };
+    }
+
+    function showResult(score) {
+      const copy = RESULT_COPY[score.resultKey];
+
+      document.getElementById("resultType").textContent = copy.title;
+      document.getElementById("resultDescription").textContent = copy.description;
+
+      document.getElementById("physicalScore").textContent = `${score.physicalPercent}%`;
+      document.getElementById("emotionalScore").textContent = `${score.emotionalPercent}%`;
+
+      document.getElementById("physicalBar").style.width = `${score.physicalPercent}%`;
+      document.getElementById("emotionalBar").style.width = `${score.emotionalPercent}%`;
+
+      document.getElementById("resultNotes").textContent =
+        `Physical: ${score.physicalPercent}%. Emotional: ${score.emotionalPercent}%. Difference: ${score.difference} points. A difference of ${SETTINGS.hybridThresholdPoints} points or less is treated as Hybrid.`;
+
+      document.getElementById("answerBreakdown").innerHTML = score.rows.map(row => `
+        <p>
+          <strong>Q${row.number}</strong> -
+          Answer: ${row.answer};
+          Type: ${row.type};
+          Weight: ${row.weight};
+          Physical add: ${row.physicalAdd.toFixed(2)};
+          Emotional add: ${row.emotionalAdd.toFixed(2)}.
+          <br>${escapeHtml(row.reason)}
+        </p>
+      `).join("");
+
+      resultEl.style.display = "block";
+      resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    renderQuestions();
+    updateProgress();
+
+    document.addEventListener("change", event => {
+      if (event.target.matches("input[type='radio']")) {
+        updateProgress();
+        errorBox.style.display = "none";
+      }
+    });
+
+    formEl.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const unanswered = validateAnswers();
+
+      if (unanswered.length) {
+        errorBox.style.display = "block";
+        errorBox.textContent =
+          `Please answer every question before calculating. Missing question(s): ${unanswered.join(", ")}.`;
+
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      showResult(scoreQuiz());
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      formEl.reset();
+      resultEl.style.display = "none";
+      errorBox.style.display = "none";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    toggleMetaBtn.addEventListener("click", () => {
+      document.body.classList.toggle("show-meta");
+
+      toggleMetaBtn.textContent = document.body.classList.contains("show-meta")
+        ? "Hide scoring labels"
+        : "Show scoring labels";
+    });
+  </script>
+</body>
+</html>
